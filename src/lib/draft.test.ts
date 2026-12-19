@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDraft, isFinished, ops } from './draft';
+import { createDraft, isFinished, ops, roundConfirmed } from './draft';
 import { mulberry32 } from './util';
 
 function eight() {
@@ -54,6 +54,8 @@ describe('draft operations', () => {
     for (let r = 1; r <= 3; r++) {
       d = ops.startNextRound(d, rng);
       for (const m of d.rounds[r - 1]!.matches) d = ops.setResult(d, r, m.id, { p1Wins: 2, p2Wins: 1, draws: 0 });
+      expect(isFinished(d)).toBe(false);
+      d = ops.confirmRound(d, r);
     }
     expect(isFinished(d)).toBe(true);
     d = ops.startNextRound(d, rng);
@@ -61,8 +63,27 @@ describe('draft operations', () => {
     expect(isFinished(d)).toBe(false);
   });
 
+  it('will not pair the next round until results are confirmed', () => {
+    const rng = mulberry32(8);
+    let d = ops.startNextRound(eight(), rng);
+    for (const m of d.rounds[0]!.matches) d = ops.setResult(d, 1, m.id, { p1Wins: 2, p2Wins: 0, draws: 0 });
+    expect(roundConfirmed(d.rounds[0]!)).toBe(false);
+    expect(ops.startNextRound(d, rng)).toBe(d);
+
+    d = ops.confirmRound(d, 1);
+    expect(d.rounds[0]!.confirmed).toBe(true);
+    d = ops.startNextRound(d, rng);
+    expect(d.rounds).toHaveLength(2);
+
+    const match = d.rounds[0]!.matches.find((m) => m.p2)!;
+    d = ops.setResult(d, 1, match.id, { p1Wins: 0, p2Wins: 2, draws: 0 });
+    expect(d.rounds[0]!.confirmed).toBe(false);
+  });
+
   it('never lets total rounds drop below rounds already played', () => {
     let d = ops.startNextRound(eight(), mulberry32(5));
+    for (const m of d.rounds[0]!.matches) d = ops.setResult(d, 1, m.id, { p1Wins: 2, p2Wins: 0, draws: 0 });
+    d = ops.confirmRound(d, 1);
     d = ops.startNextRound(d, mulberry32(6));
     expect(ops.setTotalRounds(d, 1).totalRounds).toBe(2);
   });

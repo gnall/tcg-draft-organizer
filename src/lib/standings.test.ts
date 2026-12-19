@@ -20,7 +20,7 @@ function draft(players: string[], rounds: Match[][]): Draft {
     totalRounds: rounds.length,
     firstRoundPairing: 'across',
     players: players.map(P),
-    rounds: rounds.map((matches, i) => ({ number: i + 1, matches })),
+    rounds: rounds.map((matches, i) => ({ number: i + 1, matches, confirmed: false })),
   };
 }
 
