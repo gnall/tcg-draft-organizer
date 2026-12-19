@@ -34,10 +34,17 @@ export function roundComplete(round: Round): boolean {
   return round.matches.every((m) => m.result !== null);
 }
 
+/** Every result is in and the round has been confirmed. */
+export function roundConfirmed(round: Round): boolean {
+  return round.confirmed && roundComplete(round);
+}
+
 export function isFinished(draft: Draft): boolean {
   const last = currentRound(draft);
-  return !!last && draft.rounds.length >= draft.totalRounds && roundComplete(last);
+  return !!last && draft.rounds.length >= draft.totalRounds && roundConfirmed(last);
 }
+
+const unconfirm = (round: Round): Round => (round.confirmed ? { ...round, confirmed: false } : round);
 
 export const ops = {
   rename: (d: Draft, name: string): Draft => touch({ ...d, name }),
@@ -86,13 +93,24 @@ export const ops = {
   shuffleSeats: (d: Draft, rng?: Rng): Draft => touch({ ...d, players: shuffle(d.players, rng) }),
 
   startNextRound: (d: Draft, rng?: Rng): Draft => {
+    const last = currentRound(d);
+    if (last && !roundConfirmed(last)) return d;
     const round = buildNextRound(d, rng);
     const totalRounds = Math.max(d.totalRounds, round.number);
     return touch({ ...d, totalRounds, rounds: [...d.rounds, round] });
   },
 
+  confirmRound: (d: Draft, roundNumber: number): Draft => {
+    const round = d.rounds.find((r) => r.number === roundNumber);
+    if (!round || !roundComplete(round) || round.confirmed) return d;
+    return touch({
+      ...d,
+      rounds: d.rounds.map((r) => (r.number === roundNumber ? { ...r, confirmed: true } : r)),
+    });
+  },
+
   reroll: (d: Draft, roundNumber: number, rng?: Rng): Draft => {
-    const round = rerollRound(d, roundNumber, rng);
+    const round = { ...rerollRound(d, roundNumber, rng), confirmed: false };
     return touch({ ...d, rounds: d.rounds.map((r) => (r.number === roundNumber ? round : r)) });
   },
 
@@ -104,7 +122,10 @@ export const ops = {
       rounds: d.rounds.map((r) =>
         r.number !== roundNumber
           ? r
-          : { ...r, matches: r.matches.map((m) => (m.id === matchId && m.p2 !== null ? { ...m, result } : m)) },
+          : unconfirm({
+              ...r,
+              matches: r.matches.map((m) => (m.id === matchId && m.p2 !== null ? { ...m, result } : m)),
+            }),
       ),
     }),
 
@@ -123,7 +144,7 @@ export const ops = {
           const p2 = swap(m.p2);
           return { ...m, p1, p2, result: p2 === null ? { p1Wins: 2, p2Wins: 0, draws: 0 } : null };
         });
-        return { ...r, matches };
+        return unconfirm({ ...r, matches });
       }),
     });
   },

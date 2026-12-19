@@ -84,7 +84,11 @@ export function validateDraft(raw: unknown): Draft {
         result,
       };
     });
-    return { number: ri + 1, matches };
+    // Older backups have no flag. A round that already has a later round was
+    // accepted when that pairing was made; a finished last round stays finished.
+    const confirmed =
+      typeof r.confirmed === 'boolean' ? r.confirmed : ri < roundsRaw.length - 1 || matches.every((m) => m.result);
+    return { number: ri + 1, matches, confirmed };
   });
 
   const modes: FirstRoundPairing[] = ['across', 'adjacent', 'random'];

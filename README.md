@@ -11,6 +11,8 @@ Run a trading card game draft from your phone: seat players, pair Swiss rounds, 
 - **Players**: add one at a time or paste a whole list, reorder seats (or randomize), rename, drop, re-add, and add late players mid-event.
 - **Rounds**: choose how many rounds (defaults to the recommended `ceil(log2(players))`), and add an extra round at the end if you want.
 - **Results**: one-tap `2-0`, `2-1`, `1-1`, `1-2`, `0-2`, plus a picker for anything else (`3-0`, `0-3`, `2-0-1`, `1-1-1`, `1-0`, …).
+- **Confirm results**: after every table is reported, review the round and confirm before the next round can be paired. Changing a score asks you to confirm again.
+- **Round timer**: toggle a countdown on or off. Pick 30, 40, 50, or 60 minutes, then start, pause, or reset. It keeps counting if you refresh, and shows overtime when the round runs long.
 - **Edit anything**: go back to any round and change a result; standings recalculate immediately. Undo button for the last 50 actions.
 - **Smart pairings**: reroll the current round, or swap any two players by hand.
 - **Live standings** at the bottom of the page, updating as results come in; tap a player to see their round-by-round history.

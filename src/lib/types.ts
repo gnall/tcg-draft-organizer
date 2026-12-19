@@ -23,6 +23,8 @@ export interface Match {
 export interface Round {
   number: number;
   matches: Match[];
+  /** Results are locked in. The next round can be paired only after this is true. */
+  confirmed: boolean;
 }
 
 export type FirstRoundPairing = 'across' | 'adjacent' | 'random';

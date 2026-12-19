@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { currentRound, isFinished, ops, roundComplete } from '../lib/draft';
+import { currentRound, isFinished, ops, roundComplete, roundConfirmed } from '../lib/draft';
 import { rematchIds } from '../lib/pairing';
 import { computeStandings, recordString } from '../lib/standings';
 import type { Draft, Match, MatchResult } from '../lib/types';
@@ -32,6 +32,7 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
 
   const done = round.matches.filter((m) => m.result).length;
   const complete = roundComplete(round);
+  const confirmed = roundConfirmed(round);
   const finished = isFinished(draft);
   const hasResults = round.matches.some((m) => m.p2 && m.result);
 
@@ -53,6 +54,11 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
       notify(`Swapped ${names.get(swapPick)} and ${names.get(id)}.`);
     }
     setSwapPick(null);
+  };
+
+  const confirmResults = () => {
+    apply(`Confirm round ${round.number} results`, (d) => ops.confirmRound(d, round.number));
+    notify(`Round ${round.number} results confirmed.`);
   };
 
   const nextRound = () => {
@@ -100,14 +106,14 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
               role="tab"
               aria-selected={n === round.number}
               disabled={!r}
-              className={`round-tab${n === round.number ? ' is-active' : ''}${r && roundComplete(r) ? ' is-done' : ''}`}
+              className={`round-tab${n === round.number ? ' is-active' : ''}${r && roundConfirmed(r) ? ' is-done' : ''}`}
               onClick={() => {
                 setViewRound(n);
                 setSwapMode(false);
               }}
             >
               <span>R{n}</span>
-              {r && roundComplete(r) && <Icon name="check" size={12} />}
+              {r && roundConfirmed(r) && <Icon name="check" size={12} />}
             </button>
           );
         })}
@@ -115,8 +121,8 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
 
       <div className="card-head">
         <h2>Round {round.number}</h2>
-        <span className={`pill ${complete ? 'ok' : ''}`}>
-          {done}/{round.matches.length} reported
+        <span className={`pill ${confirmed ? 'ok' : ''}`}>
+          {confirmed ? 'Confirmed' : `${done}/${round.matches.length} reported`}
         </span>
       </div>
 
@@ -134,6 +140,22 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
           <span>
             {rematches.size} rematch{rematches.size > 1 ? 'es' : ''} this round — no other pairing was possible.
           </span>
+        </div>
+      )}
+      {complete && !confirmed && (
+        <div className="banner accent">
+          <Icon name="check" size={16} />
+          <span>
+            {isLatest
+              ? 'Check every table, then confirm these results before pairing the next round.'
+              : 'These results changed. Confirm them again. Pairings already made for later rounds stay as they are.'}
+          </span>
+        </div>
+      )}
+      {isLatest && confirmed && !finished && (
+        <div className="banner info">
+          <Icon name="check" size={16} />
+          <span>Results confirmed. Changing a score unlocks the round, and you will need to confirm again.</span>
         </div>
       )}
       {swapMode && isLatest && (
@@ -212,17 +234,40 @@ export function RoundPanel({ draft, apply, viewRound, setViewRound, notify }: Pr
         </div>
       )}
 
-      {isLatest && !finished && (
+      {complete && !confirmed && (
+        <ul className="confirm-review">
+          {round.matches.map((m) => (
+            <li key={m.id}>
+              <span className="muted">T{m.table}</span>
+              <span className="grow">
+                {names.get(m.p1) ?? '?'}
+                {m.p2 ? ` vs ${names.get(m.p2) ?? '?'}` : ' · bye'}
+              </span>
+              <span className="mono">{m.p2 && m.result ? formatResult(m.result) : '2-0'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {complete && !confirmed && (
         <div className="cta-bar">
-          <button className="btn primary xl full" disabled={!complete} onClick={nextRound}>
-            {complete ? (
-              <>
-                <Icon name="play" /> Pair round {latest.number + 1}
-              </>
-            ) : (
-              `Report ${round.matches.length - done} more result${round.matches.length - done === 1 ? '' : 's'}`
-            )}
+          <button className="btn primary xl full" onClick={confirmResults} disabled={swapMode}>
+            <Icon name="check" /> Confirm round {round.number} results
           </button>
+        </div>
+      )}
+
+      {isLatest && !finished && (complete ? confirmed : true) && (
+        <div className="cta-bar">
+          {!complete ? (
+            <button className="btn primary xl full" disabled>
+              Report {round.matches.length - done} more result{round.matches.length - done === 1 ? '' : 's'}
+            </button>
+          ) : (
+            <button className="btn primary xl full" onClick={nextRound}>
+              <Icon name="play" /> Pair round {latest.number + 1}
+            </button>
+          )}
         </div>
       )}
 

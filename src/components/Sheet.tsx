@@ -63,6 +63,8 @@ const paths: Record<string, string> = {
   check: 'M5 12l5 5L20 7',
   chevron: 'M9 6l6 6-6 6',
   warn: 'M12 3l10 18H2L12 3zM12 10v5M12 18h.01',
+  clock: 'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',
+  pause: 'M8 5v14M16 5v14',
 };
 
 export function Icon({ name, size = 20 }: { name: keyof typeof paths | string; size?: number }) {

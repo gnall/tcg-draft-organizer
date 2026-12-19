@@ -3,11 +3,12 @@ import { BackupSheet } from './components/BackupSheet';
 import { FinalResults } from './components/FinalResults';
 import { PlayersPanel } from './components/PlayersPanel';
 import { RoundPanel } from './components/RoundPanel';
+import { RoundTimer } from './components/RoundTimer';
 import { SetupPanel } from './components/SetupPanel';
 import { Icon } from './components/Sheet';
 import { Standings } from './components/Standings';
 import { BackupError, decodeShareCode } from './lib/backup';
-import { currentRound, isFinished, ops, roundComplete } from './lib/draft';
+import { currentRound, isFinished, ops, roundComplete, roundConfirmed } from './lib/draft';
 import { computeStandings } from './lib/standings';
 import { useDraftStore } from './useDraftStore';
 
@@ -62,10 +63,12 @@ export default function App() {
   let progress = 0;
   if (latest) {
     const reported = latest.matches.filter((m) => m.result).length;
-    progress = roundComplete(latest) ? latest.number : latest.number - 1 + reported / latest.matches.length;
-    standingsSubtitle = roundComplete(latest)
+    progress = roundConfirmed(latest) ? latest.number : latest.number - 1 + reported / latest.matches.length;
+    standingsSubtitle = roundConfirmed(latest)
       ? `After round ${latest.number}`
-      : `Round ${latest.number}: ${reported}/${latest.matches.length} in`;
+      : roundComplete(latest)
+        ? `Round ${latest.number}: confirm results`
+        : `Round ${latest.number}: ${reported}/${latest.matches.length} in`;
   }
 
   return (
@@ -133,6 +136,8 @@ export default function App() {
           />
         </div>
       )}
+
+      {started && !finished && latest && <RoundTimer draftId={draft.id} roundNumber={latest.number} />}
 
       <main className="content">
         {!started ? (

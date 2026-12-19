@@ -227,14 +227,14 @@ export function buildNextRound(draft: Draft, rng: Rng = Math.random): Round {
     number === 1
       ? pairFirstRound(activePlayers(draft), draft.firstRoundPairing, rng)
       : pairSwiss(draft, { rng, roundNumber: number });
-  return { number, matches: pairingsToMatches(pairs) };
+  return { number, matches: pairingsToMatches(pairs), confirmed: false };
 }
 
 export function rerollRound(draft: Draft, roundNumber: number, rng: Rng = Math.random): Round {
   const existing = draft.rounds.find((r) => r.number === roundNumber);
   const avoid: Pairing[] = existing ? existing.matches.map((m) => [m.p1, m.p2]) : [];
   const pairs = pairSwiss(draft, { rng, roundNumber, avoid });
-  return { number: roundNumber, matches: pairingsToMatches(pairs) };
+  return { number: roundNumber, matches: pairingsToMatches(pairs), confirmed: false };
 }
 
 /** Matches in `round` between players who already met in an earlier round. */

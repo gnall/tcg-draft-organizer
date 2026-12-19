@@ -469,6 +469,149 @@ h3 {
   margin-top: 4px;
 }
 
+.confirm-review {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(11, 13, 23, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.confirm-review li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.round-timer {
+  position: sticky;
+  top: calc(62px + var(--safe-t));
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(16, 19, 42, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.timer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.round-timer.is-warn {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.round-timer.is-up {
+  border-color: rgba(251, 113, 133, 0.55);
+}
+
+.timer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-align: left;
+}
+
+.timer-switch {
+  margin-left: 2px;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line-2);
+  position: relative;
+}
+
+.timer-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.timer-toggle.is-on .timer-switch {
+  background: var(--accent-soft);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.timer-toggle.is-on .timer-switch::after {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+.timer-clock {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 1.55rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.timer-status {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.round-timer.is-warn .timer-clock {
+  color: var(--draw);
+}
+
+.round-timer.is-up .timer-clock {
+  color: var(--loss);
+}
+
+.timer-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.timer-presets .chip {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.timer-presets .chip.is-active {
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+}
+
 .card .cta-bar {
   margin-top: 14px;
 }
@@ -1536,6 +1679,27 @@ h3 {
 
   .content {
     padding: 10px 8px 0;
+  }
+
+  .round-timer {
+    margin: 8px 8px 0;
+  }
+
+  .timer-bar {
+    gap: 6px;
+  }
+
+  .timer-clock {
+    font-size: 1.35rem;
+  }
+
+  .timer-controls {
+    gap: 6px;
+  }
+
+  .timer-controls .btn.small {
+    padding: 0 8px;
+    min-height: 36px;
   }
 
   .card {

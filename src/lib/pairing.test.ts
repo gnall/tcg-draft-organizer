@@ -22,7 +22,7 @@ function playRound(d: Draft, rng: Rng): Draft {
       : { p1Wins: 1, p2Wins: 1, draws: 0 };
     d = ops.setResult(d, round.number, m.id, result);
   }
-  return d;
+  return ops.confirmRound(d, round.number);
 }
 
 function allPairs(d: Draft): string[] {

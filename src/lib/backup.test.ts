@@ -39,6 +39,21 @@ describe('backup', () => {
     await expect(parseAnyBackup('!!!')).rejects.toThrow(BackupError);
   });
 
+  it('treats a finished round from an older backup as confirmed', () => {
+    const raw = JSON.parse(serializeBackup(sampleDraft())) as { draft: { rounds: Array<{ confirmed?: boolean }> } };
+    delete raw.draft.rounds[0]!.confirmed;
+    // sampleDraft only reports one match, so an unfinished older round stays open.
+    expect(parseBackup(JSON.stringify(raw)).rounds[0]!.confirmed).toBe(false);
+
+    let d = sampleDraft();
+    for (const m of d.rounds[0]!.matches) {
+      if (m.p2) d = ops.setResult(d, 1, m.id, { p1Wins: 2, p2Wins: 0, draws: 0 });
+    }
+    const finished = JSON.parse(serializeBackup(d)) as { draft: { rounds: Array<{ confirmed?: boolean }> } };
+    delete finished.draft.rounds[0]!.confirmed;
+    expect(parseBackup(JSON.stringify(finished)).rounds[0]!.confirmed).toBe(true);
+  });
+
   it('exports standings as CSV with escaping', () => {
     const csv = standingsCsv(sampleDraft());
     const lines = csv.split('\n');
