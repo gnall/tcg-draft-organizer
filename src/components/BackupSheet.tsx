@@ -76,7 +76,7 @@ export function BackupSheet({ open, draft, onClose, onImport, onNew, notify }: P
   const canShareFiles = typeof navigator !== 'undefined' && 'canShare' in navigator;
 
   return (
-    <Sheet open={open} title="Backup & restore" onClose={onClose}>
+    <Sheet open={open} title="Backup or Restart" onClose={onClose}>
       <h3 className="sheet-section">Save a backup</h3>
       <p className="muted small">
         Everything autosaves on this device. Make a backup to move the draft to another phone or keep it safe — it

@@ -1543,7 +1543,15 @@ h3 {
   }
 
   .topbar .btn.small {
-    padding: 0 10px;
+    max-width: 92px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .topbar .btn.small svg {
+    display: none;
   }
 
   .qr {
@@ -1552,11 +1560,6 @@ h3 {
 }
 
 @media (max-width: 340px) {
-  .topbar .btn.small {
-    font-size: 0;
-    gap: 0;
-  }
-
   .quick-results {
     grid-template-columns: repeat(3, 1fr);
   }

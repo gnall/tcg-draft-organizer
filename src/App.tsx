@@ -120,7 +120,7 @@ export default function App() {
             <Icon name="undo" />
           </button>
           <button className="btn small primary-soft" onClick={() => setBackupOpen(true)}>
-            <Icon name="save" size={18} /> Backup
+            <Icon name="save" size={18} /> Backup or Restart
           </button>
         </div>
       </header>
